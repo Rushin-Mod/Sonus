@@ -1,0 +1,11 @@
+# Sonus backend dependencies. Every package here ships wheels for
+# Python 3.11 to 3.14 on Windows, macOS and Linux, so nothing needs a compiler.
+fastapi==0.166.0
+uvicorn==0.56.0
+SQLAlchemy==2.1.10
+httpx==0.29.0
+cryptography==51.0.1
+python-multipart==0.0.34
+python-dotenv==1.2.4
+# Time zone database. Windows has none built in, and Sonus groups plays by your local day.
+tzdata==2026.6

@@ -1,0 +1,23 @@
+# Run Sonus on your own Linux machine:  docker compose up -d --build
+# It restarts by itself after crashes and reboots. Data lives in ./data.
+services:
+  sonus:
+    build: .
+    image: sonus:local
+    container_name: sonus
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      HOST: 0.0.0.0
+      PORT: "8080"
+    volumes:
+      - ./data:/data
+    # Only this machine can reach port 8000; Tailscale Funnel or a
+    # Cloudflare Tunnel publishes it over HTTPS.
+    ports:
+      - "127.0.0.1:8000:8080"
+    logging:
+      driver: local
+      options:
+        max-size: "10m"

@@ -1,0 +1,13 @@
+.venv
+.env
+data
+*.db
+*.db-*
+my_spotify_data.zip
+**/__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/src
+frontend/public
+tests
+deploy/ubuntu

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+sonus.db
+sonus.db-*
+my_spotify_data.zip
+frontend/node_modules/
+.pytest_cache/
+# Personal data never belongs in the repo
+*.zip
+Streaming_History*.json
+backups/
+*.db.part
+.DS_Store
