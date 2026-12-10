@@ -53,7 +53,7 @@ users = Table(
     "users",
     metadata,
     Column("id", Integer, primary_key=True),
-    # Null only for history migrated from Sonus 1 whose owner is not known yet;
+    # Null only for imported history whose owner is not known yet;
     # the first sign-in claims it.
     Column("spotify_id", String(128), unique=True, nullable=True),
     Column("display_name", String(256)),

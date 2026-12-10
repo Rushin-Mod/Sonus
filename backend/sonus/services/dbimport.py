@@ -1,6 +1,8 @@
-"""Bring a Sonus 1 database (sonus.db with listening_events) into Sonus 2.
+"""Import another Sonus database file (sonus.db) into this one.
 
-The old file is only read, never changed, so it doubles as the backup.
+Two layouts are understood: the current one (a `plays` table) and the
+classic single-user one (a `listening_events` table). Source files are only
+read, never changed.
 """
 
 from __future__ import annotations
@@ -18,12 +20,12 @@ from .catalog import Catalog
 from .plays import PlayWriter, is_skip, parse_ts
 from .sync import finish_run, start_run
 
-log = logging.getLogger("sonus.migrate")
+log = logging.getLogger("sonus.dbimport")
 
 LIVE_SOURCE = "spotify_recently_played"
 
 
-def is_legacy_db(path: Path) -> bool:
+def is_classic_db(path: Path) -> bool:
     if not path.is_file():
         return False
     try:
@@ -37,12 +39,12 @@ def is_legacy_db(path: Path) -> bool:
     return {"listening_events", "tracks", "artists"} <= names
 
 
-def migrate(path: Path, echo=print, user_id: int | None = None, run_id: int | None = None) -> dict:
-    """Copy a Sonus 1 database into the current database as one user's history.
+def import_classic(path: Path, echo=print, user_id: int | None = None, run_id: int | None = None) -> dict:
+    """Copy a classic-layout database into this one as one user's history.
 
-    Without user_id (run.py on your own PC) the history gets a new account that
-    the first sign-in claims. With user_id (uploaded on the Data page) it is
-    merged into that signed-in account, skipping plays it already has.
+    Without user_id the history gets a new account that the first sign-in
+    claims. With user_id (uploaded on the Data page) it is merged into that
+    signed-in account, skipping plays it already has.
     """
     old = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
     old.row_factory = sqlite3.Row
@@ -54,7 +56,7 @@ def migrate(path: Path, echo=print, user_id: int | None = None, run_id: int | No
             user_id = conn.execute(
                 insert(db.users).values(spotify_id=None, display_name="Imported history", timezone="UTC", created_at=db.now_ms())
             ).inserted_primary_key[0]
-    run_id = run_id or start_run(user_id, "migrate", "upgrade")
+    run_id = run_id or start_run(user_id, "migrate", "import")
 
     track_images = {}
     if "spotify_track_metadata" in tables:
@@ -100,7 +102,7 @@ def migrate(path: Path, echo=print, user_id: int | None = None, run_id: int | No
 
         writer = PlayWriter(conn, user_id)
         # Archive plays first, then live plays, so live duplicates of archive
-        # plays are recognised and dropped (Sonus 1 could store both).
+        # plays are recognised and dropped.
         query = """
             SELECT track_id, played_at, ms_played, platform, country, reason_start, reason_end,
                    shuffle, skipped, offline, incognito_mode, source_file
@@ -182,20 +184,20 @@ def migrate(path: Path, echo=print, user_id: int | None = None, run_id: int | No
         echo("  The history will belong to the first Spotify account that signs in.")
 
     finish_run(run_id, "ok", received=counts.received, inserted=counts.inserted, duplicates=counts.duplicates,
-               message="Imported a Sonus 1 database." if into_existing else f"Upgraded from Sonus 1 ({path.name}).")
+               message="Imported a Sonus database." if into_existing else f"Imported {path.name}.")
     if not into_existing:
         with db.connect() as conn:
-            db.set_meta(conn, "legacy_migrated_from", str(path))
+            db.set_meta(conn, "imported_db_from", str(path))
     return {"user_id": user_id, "plays": counts.inserted, "duplicates": counts.duplicates, "spotify_id": identified}
 
 
-def needs_migration(conn) -> bool:
-    if db.get_meta(conn, "legacy_migrated_from"):
+def needs_import(conn) -> bool:
+    if db.get_meta(conn, "imported_db_from"):
         return False
     return (conn.execute(select(func.count()).select_from(db.plays)).scalar() or 0) == 0
 
 
-def is_sonus2_db(path: Path) -> bool:
+def is_current_db(path: Path) -> bool:
     try:
         con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
         try:
@@ -207,8 +209,8 @@ def is_sonus2_db(path: Path) -> bool:
     return {"plays", "tracks", "artists", "users"} <= names
 
 
-def merge_sonus2(path: Path, user_id: int, run_id: int) -> dict:
-    """Merge the history of a Sonus 2 database (e.g. data/sonus.db from your PC) into this account.
+def merge_current(path: Path, user_id: int, run_id: int) -> dict:
+    """Merge the history of another Sonus database (e.g. data/sonus.db from your PC) into this account.
 
     Takes the account with the most plays in that file.
     """
@@ -257,7 +259,7 @@ def merge_sonus2(path: Path, user_id: int, run_id: int) -> dict:
         counts = writer.counts
     old.close()
     finish_run(run_id, "ok", received=counts.received, inserted=counts.inserted, merged=counts.merged,
-               duplicates=counts.duplicates, message="Imported a Sonus 2 database.")
+               duplicates=counts.duplicates, message="Imported a Sonus database.")
     return {"plays": counts.inserted, "duplicates": counts.duplicates}
 
 

@@ -71,7 +71,7 @@ def callback(request: Request, code: str | None = None, state: str | None = None
     with db.connect() as conn:
         user = conn.execute(select(u.c.id).where(u.c.spotify_id == spotify_id)).first()
         if user is None:
-            # History migrated from Sonus 1 has no owner yet. The first account to
+            # Imported history with no owner yet: the first account to
             # sign in on this server claims it (there are no other accounts yet).
             unclaimed = conn.execute(select(u.c.id).where(u.c.spotify_id.is_(None)).order_by(u.c.id).limit(1)).first()
             claimed_count = conn.execute(select(func.count()).select_from(u).where(u.c.spotify_id.is_not(None))).scalar()

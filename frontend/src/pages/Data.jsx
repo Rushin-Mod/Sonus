@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { dateLabel, num, relative, timeLabel } from "../lib/format";
 import { useAsync, useInterval } from "../lib/hooks";
 
-const KIND_LABEL = { live: "Live sync", import: "Archive import", migrate: "Upgrade from Sonus 1" };
+const KIND_LABEL = { live: "Live sync", import: "Archive import", migrate: "Database import" };
 
 export default function Data() {
   const { user, bumpData, reloadUser, dataVersion } = useApp();

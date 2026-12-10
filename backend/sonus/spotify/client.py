@@ -1,6 +1,6 @@
 """Spotify Web API client for one user.
 
-Lessons carried over from the Sonus 1 sync fix:
+Reliability rules:
 - one shared client with a refresh lock, so parallel requests and the
   background sync never refresh the same token twice;
 - 401: refresh once and retry; revoked logins become a clear SpotifyAuthError;
@@ -40,7 +40,7 @@ MAX_ATTEMPTS = 4
 MAX_RETRY_AFTER = 30
 TIMEOUT = httpx.Timeout(15.0, connect=10.0)
 
-_http = httpx.Client(timeout=TIMEOUT, headers={"User-Agent": "Sonus/2"})
+_http = httpx.Client(timeout=TIMEOUT, headers={"User-Agent": "Sonus"})
 _refresh_locks: defaultdict[int, threading.Lock] = defaultdict(threading.Lock)
 
 

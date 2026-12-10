@@ -38,8 +38,8 @@ def iter_archive_files(path: Path) -> Iterator[tuple[str, list]]:
         with zipfile.ZipFile(path) as archive:
             names = sorted(n for n in archive.namelist() if _audio_name(n))
             if not names:
-                legacy = [n for n in archive.namelist() if Path(n).name.startswith("StreamingHistory")]
-                if legacy:
+                basic = [n for n in archive.namelist() if Path(n).name.startswith("StreamingHistory")]
+                if basic:
                     raise ImportError_(
                         "This is Spotify's basic \"Account data\" export, which has no track ids. "
                         "Request \"Extended streaming history\" on Spotify's privacy page instead."
@@ -67,16 +67,16 @@ def is_sqlite(path: Path) -> bool:
 def import_file(user_id: int, path: Path, run_id: int | None = None) -> dict:
     run_id = run_id or sync_service.start_run(user_id, "import", "upload")
     if is_sqlite(path):
-        # A sonus.db from Sonus 1 or 2: merge its history into this account.
-        from . import legacy
+        # A sonus.db backup or another Sonus database: merge its history into this account.
+        from . import dbimport
 
-        if legacy.is_sonus2_db(path):
-            result = legacy.merge_sonus2(path, user_id, run_id)
+        if dbimport.is_current_db(path):
+            result = dbimport.merge_current(path, user_id, run_id)
             return {"inserted": result["plays"], "duplicates": result["duplicates"]}
-        if not legacy.is_legacy_db(path):
+        if not dbimport.is_classic_db(path):
             sync_service.finish_run(run_id, "error", message="That database isn't a Sonus database.")
             raise ImportError_("That database isn't a Sonus database.")
-        result = legacy.migrate(path, echo=lambda _m: None, user_id=user_id, run_id=run_id)
+        result = dbimport.import_classic(path, echo=lambda _m: None, user_id=user_id, run_id=run_id)
         return {"inserted": result["plays"], "duplicates": result["duplicates"]}
     totals = {"received": 0, "inserted": 0, "merged": 0, "duplicates": 0, "not_music": 0, "files": 0}
     try:

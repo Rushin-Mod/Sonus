@@ -158,7 +158,7 @@ def enrich_artist(client: SpotifyClient, artist_id: int) -> None:
 
 
 def fill_estimated_durations(conn, track_id: int, duration_ms: int) -> int:
-    """Live plays stored with 0 ms (Sonus 1 did that) get the track length."""
+    """Live plays stored without a play length get the track length."""
     p = db.plays
     result = conn.execute(
         update(p)

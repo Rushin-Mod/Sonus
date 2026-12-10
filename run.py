@@ -5,10 +5,11 @@
 
 The first run creates a private Python environment in .venv, installs
 what Sonus needs, asks for your Spotify app's Client ID and secret, and
-upgrades a Sonus 1 database if it finds one. Every later run just starts.
+imports a sonus.db placed in this folder if it finds one. Every later run
+just starts.
 
     python run.py --no-browser        start without opening a browser tab
-    python run.py migrate OLD.db      upgrade a Sonus 1 sonus.db from another folder
+    python run.py import PATH.db      import a sonus.db from another folder
     python run.py dev                 auto-reload the backend while you edit code
 """
 
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 VENV = ROOT / ".venv"
 REQUIREMENTS = ROOT / "requirements.txt"
 ENV_FILE = ROOT / ".env"
-LEGACY_DB = ROOT / "sonus.db"
+IMPORT_DB = ROOT / "sonus.db"
 WINDOWS = os.name == "nt"
 
 
@@ -119,22 +120,22 @@ def ensure_env() -> None:
 
 # --- 3. Database ---------------------------------------------------------------
 
-def prepare_database(explicit_legacy: Path | None = None) -> None:
+def prepare_database(explicit: Path | None = None) -> None:
     sys.path.insert(0, str(ROOT / "backend"))
     from sonus import db
-    from sonus.services import legacy
+    from sonus.services import dbimport
 
     db.init_db()
-    candidate = explicit_legacy or LEGACY_DB
-    if explicit_legacy and not legacy.is_legacy_db(explicit_legacy):
-        fail(f"{explicit_legacy} isn't a Sonus 1 database.")
-    if candidate.exists() and legacy.is_legacy_db(candidate):
+    candidate = explicit or IMPORT_DB
+    if explicit and not dbimport.is_classic_db(explicit):
+        fail(f"{explicit} isn't a Sonus database in the classic format. Import it on the Data page instead.")
+    if candidate.exists() and dbimport.is_classic_db(candidate):
         with db.connect() as conn:
-            needed = legacy.needs_migration(conn)
+            needed = dbimport.needs_import(conn)
         if needed:
-            say(f"- Upgrading your Sonus 1 history from {candidate.name} (the original file is left untouched)...")
-            legacy.migrate(candidate, echo=lambda m: say(m))
-        elif explicit_legacy:
+            say(f"- Importing your history from {candidate.name} (the original file is left untouched)...")
+            dbimport.import_classic(candidate, echo=lambda m: say(m))
+        elif explicit:
             say("- This database already has history, so nothing was migrated.")
 
 
@@ -161,9 +162,9 @@ def main() -> None:
     ensure_venv_and_reexec()
     ensure_env()
 
-    if args[:1] == ["migrate"]:
+    if args[:1] == ["import"]:
         if len(args) < 2:
-            fail("Usage: python run.py migrate PATH\\TO\\old\\sonus.db")
+            fail("Usage: python run.py import PATH\\TO\\sonus.db")
         prepare_database(Path(args[1]).expanduser().resolve())
         return
 

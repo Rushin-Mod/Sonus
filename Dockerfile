@@ -1,4 +1,4 @@
-# Sonus 2 server image. Used by Fly.io (fly deploy) and any other Docker host.
+# Sonus server image. Used by Fly.io (fly deploy) and any other Docker host.
 # It ships the prebuilt web interface in frontend/dist; after editing the UI,
 # run `npm run build` in frontend/ before deploying.
 
