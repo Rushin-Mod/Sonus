@@ -21,14 +21,11 @@ click two sign-in links.
 
 ## 1. Put Sonus on the PC
 
-On the Ubuntu PC, download `Sonus-v2.zip` (or copy it over on a USB stick)
-into your **Downloads** folder. Then open **Terminal** (Ctrl+Alt+T) and run:
+On the Ubuntu PC, open **Terminal** (Ctrl+Alt+T) and run:
 
 ```bash
-cd ~ && unzip -o ~/Downloads/Sonus-v2.zip && cd ~/Sonus
+sudo apt install -y git && cd ~ && git clone https://github.com/Rushin-Mod/sonus.git Sonus && cd ~/Sonus
 ```
-
-If it says `unzip: command not found`, run `sudo apt install -y unzip` first.
 
 ## 2. Run the installer
 
@@ -73,12 +70,11 @@ again. The installer skips whatever is already done.
 You can do this from your **Windows PC**; there's no need to copy files to Ubuntu.
 
 1. Open your `https://….ts.net` address and click **Sign in with Spotify**.
-2. Go to **Data** and drop your database into the import box:
-   - Sonus 1: the `sonus.db` in your old Sonus folder.
-   - Sonus 2 on Windows: stop it first (Ctrl+C), then use `data\sonus.db`.
-3. Wait for "Imported … new plays" (under a minute).
+2. Optional: if you've been running Sonus on another computer, bring that history
+   over. Stop it there (Ctrl+C), then go to **Data** and drop its `data/sonus.db`
+   into the import box. Wait for "Imported … new plays" (under a minute).
 
-Then stop running Sonus on Windows, so only the server syncs.
+Then stop running Sonus on the other computer, so only the server syncs.
 
 ## 5. Make it survive power cuts (recommended)
 
@@ -102,7 +98,7 @@ Run these in Terminal, inside the Sonus folder (`cd ~/Sonus`):
 | See the log | `docker compose logs --tail 100` |
 | Restart Sonus | `docker compose restart` |
 | Stop / start | `docker compose down` / `docker compose up -d` |
-| Install a new version | unzip the new zip over `~/Sonus` (step 1), then `docker compose up -d --build` |
+| Install a new version | `git pull`, then `docker compose up -d --build` |
 
 Your history and settings stay safe through updates, because they live in
 `~/Sonus/data` and `~/Sonus/.env`.

@@ -30,10 +30,10 @@ name you pick in step 2.
 
 ## 2. Create the app
 
-In PowerShell, go to your unzipped Sonus folder. For example, if it's in Downloads:
+In PowerShell, go to your Sonus folder (the cloned repo). For example:
 
 ```powershell
-cd "$HOME\Downloads\Sonus"
+cd "$HOME\Projects\sonus"
 ```
 
 Then create the app. Pick a name that's yours; it becomes your web address:
@@ -106,9 +106,8 @@ single machine, because the background sync and the database live inside it.
 ## 6. Sign in and bring your history over
 
 1. Open https://sonus-rushin.fly.dev and click **Sign in with Spotify**.
-2. Go to **Data** and drop your database file in the import box:
-   - If you still use **Sonus 1**: the `sonus.db` in your old Sonus folder.
-   - If you ran **Sonus 2** on your PC: first stop it (Ctrl+C), then use `data\sonus.db` in that folder.
+2. Optional: if you've been running Sonus on your PC, bring that history over. Stop
+   it there (Ctrl+C), then go to **Data** and drop its `data\sonus.db` into the import box.
 3. Wait for "Imported … new plays". About 66,000 plays take under a minute.
 
 You can safely import the same file again, or your Spotify data export later. Plays are never doubled.
